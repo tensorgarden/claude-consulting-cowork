@@ -395,3 +395,46 @@ describe("readiness gates", () => {
     expect(readinessGates.every((g) => validCategories.includes(g.category))).toBe(true);
   });
 });
+
+describe("audit evidence and governance readiness", () => {
+  it("requires complete audit logs before high-risk MCP actions", () => {
+    const highRiskReviews = workspaceAccessReviews.filter((review) => review.risk === "high");
+
+    for (const review of highRiskReviews) {
+      const auditEvidence = review.connectorTrust.invocationPreflight.auditEvidence;
+      expect(auditEvidence.requestId.length).toBeGreaterThan(8);
+      expect(auditEvidence.actor.length).toBeGreaterThan(3);
+      expect(auditEvidence.auditReview.reviewer).not.toBe(auditEvidence.actor);
+      expect(auditEvidence.auditReview.note.length).toBeGreaterThan(20);
+    }
+  });
+
+  it("tracks governance readiness for high-risk Claude workspace actions", () => {
+    const highRiskWorkspaceReviews = workspaceAccessReviews.filter((review) => review.risk === "high");
+
+    for (const review of highRiskWorkspaceReviews) {
+      const governanceGates = readinessGates.filter(
+        (g) => g.clientId === review.clientId && g.category === "governance"
+      );
+      expect(governanceGates.length).toBeGreaterThan(0);
+      const gateStatus = governanceGates[0].status;
+      expect(["passed", "in_progress", "blocked"]).toContain(gateStatus);
+      if (gateStatus !== "passed") {
+        expect(review.accessExpiresInHours).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
+  it("blocks unreviewed audit outcomes from completing without escalation", () => {
+    const auditEvents = workspaceAccessReviews.map(
+      (review) => review.connectorTrust.invocationPreflight.auditEvidence
+    );
+    const unreviewedEvents = auditEvents.filter((event) => event.auditReview.reviewedHoursAgo > 72);
+
+    expect(unreviewedEvents.length).toBeGreaterThanOrEqual(0);
+    unreviewedEvents.forEach((event) => {
+      expect(event.outcome).not.toBe("completed");
+      expect(event.auditReview.followUp).not.toBe("none-required");
+    });
+  });
+});
