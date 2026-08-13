@@ -1,4 +1,4 @@
-import type { AutomationPlaybook, ClaudeCoworkClient, ConsultingActivity, HeroMetric, IntegrationHealth, ReadinessGate, ValidationReview, WorkspaceAccessReview } from "./types";
+import type { AccessWindowStatus, AutomationPlaybook, ClaudeCoworkClient, ConsultingActivity, HeroMetric, IntegrationHealth, ReadinessGate, ValidationReview, WorkspaceAccessReview } from "./types";
 
 export const clients: ClaudeCoworkClient[] = [
   {
@@ -283,7 +283,7 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
     allowedActions: ["Draft change-order margin memo", "Summarize source-cost deltas"],
     blockedActions: ["Publish JobTread change order", "Send client price update"],
     owner: "Marcus Lee",
-    reviewedHoursAgo: 6,
+    reviewedHoursAgo: 5,
     accessExpiresInHours: 6,
     leastPrivilegeRationale: "Read-only source access; JobTread publishing and outbound client messaging require a fresh PM approval.",
     risk: "high"
@@ -391,6 +391,14 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
     risk: "medium"
   }
 ];
+
+export function accessWindowStatus(review: Pick<WorkspaceAccessReview, "reviewedHoursAgo" | "accessExpiresInHours">): AccessWindowStatus {
+  return review.reviewedHoursAgo > review.accessExpiresInHours ? "expired" : "active";
+}
+
+export function accessWindowHoursRemaining(review: Pick<WorkspaceAccessReview, "reviewedHoursAgo" | "accessExpiresInHours">): number {
+  return review.accessExpiresInHours - review.reviewedHoursAgo;
+}
 
 export const activities: ConsultingActivity[] = [
   { id: "act-001", clientId: "meridian-builders", timestamp: "2026-02-14T09:30:00Z", title: "MCP permissions approved", detail: "Estimator approved read-only JobTread context plus guarded QuickBooks invoice draft access.", type: "approval" },

@@ -115,6 +115,8 @@ export interface ConnectorTrustReview {
   invocationPreflight: ToolInvocationPreflight;
 }
 
+export type AccessWindowStatus = "active" | "expired";
+
 export interface WorkspaceAccessReview {
   id: string;
   clientId: string;

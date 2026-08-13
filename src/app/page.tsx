@@ -1,4 +1,4 @@
-import { activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "@/lib/demo-data";
+import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "@/lib/demo-data";
 import type { AutomationRisk, IntegrationStatus, WorkspaceStatus } from "@/lib/types";
 
 function Badge({ children, tone = "slate" }: { children: React.ReactNode; tone?: "emerald" | "amber" | "rose" | "sky" | "violet" | "slate" }) {
@@ -253,13 +253,16 @@ export default function Home() {
               const client = clients.find((item) => item.id === scope.clientId);
               const tone = scope.risk === "high" ? "rose" : scope.risk === "medium" ? "amber" : "emerald";
               const trustTone = scope.connectorTrust.status === "verified" ? "emerald" : scope.connectorTrust.status === "needs-review" ? "amber" : "rose";
+              const grantWindow = accessWindowStatus(scope);
+              const grantHoursRemaining = accessWindowHoursRemaining(scope);
+              const grantHoursSinceExpiry = -grantHoursRemaining;
 
               return (
                 <div key={scope.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="font-semibold text-white">{client?.company ?? scope.clientId}</h3>
-                      <p className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-500">Owner: {scope.owner} · reviewed {scope.reviewedHoursAgo}h ago · access expires in {scope.accessExpiresInHours}h</p>
+                      <p className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-500">Owner: {scope.owner} · reviewed {scope.reviewedHoursAgo}h ago · {grantWindow === "active" ? `access expires in ${grantHoursRemaining}h` : `grant expired ${grantHoursSinceExpiry}h ago`}</p>
                     </div>
                     <Badge tone={tone}>{scope.risk} risk</Badge>
                   </div>
@@ -276,6 +279,11 @@ export default function Home() {
                     ))}
                   </ul>
                   <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">{scope.leastPrivilegeRationale}</p>
+                  {grantWindow === "expired" && (
+                    <p className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-xs leading-5 text-rose-100">
+                      Access grant expired {grantHoursSinceExpiry}h ago. Connector trust, consent, and egress decisions cannot be reused until {scope.owner} re-approves the workspace grant.
+                    </p>
+                  )}
                   <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-400/10 p-3 text-xs leading-5 text-violet-100">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-white">Connector trust · {scope.connectorTrust.connector}</span>

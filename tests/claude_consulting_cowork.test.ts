@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "../src/lib/demo-data";
+import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "../src/lib/demo-data";
 
 describe("claude consulting cowork demo data", () => {
   it("contains eight fictional consulting clients", () => {
@@ -339,6 +339,40 @@ describe("workspace access reviews", () => {
     expect(unresolved.every((event) => event.auditReview.followUp !== "none-required")).toBe(true);
     expect(completed.every((event) => event.auditReview.followUp === "none-required")).toBe(true);
     expect(auditEvents.every((event) => event.auditReview.note.length > 20)).toBe(true);
+  });
+});
+
+describe("access grant expiry enforcement", () => {
+  it("computes access window status from review age and expiry window", () => {
+    expect(accessWindowStatus({ reviewedHoursAgo: 2, accessExpiresInHours: 4 })).toBe("active");
+    expect(accessWindowStatus({ reviewedHoursAgo: 6, accessExpiresInHours: 6 })).toBe("active");
+    expect(accessWindowStatus({ reviewedHoursAgo: 18, accessExpiresInHours: 12 })).toBe("expired");
+    expect(accessWindowHoursRemaining({ reviewedHoursAgo: 18, accessExpiresInHours: 12 })).toBe(-6);
+  });
+
+  it("surfaces expired grants alongside active ones", () => {
+    const expired = workspaceAccessReviews.filter((review) => accessWindowStatus(review) === "expired");
+    const active = workspaceAccessReviews.filter((review) => accessWindowStatus(review) === "active");
+
+    expect(expired.length).toBeGreaterThan(0);
+    expect(active.length).toBeGreaterThan(0);
+    expect(expired.length + active.length).toBe(workspaceAccessReviews.length);
+  });
+
+  it("prevents expired grants from reusing confirmed consent or approved egress", () => {
+    const expired = workspaceAccessReviews.filter((review) => accessWindowStatus(review) === "expired");
+
+    expect(expired.every((review) => review.connectorTrust.invocationPreflight.consentStatus !== "confirmed")).toBe(true);
+    expect(expired.every((review) => review.connectorTrust.invocationPreflight.consentTicket === null)).toBe(true);
+    expect(expired.every((review) => review.connectorTrust.invocationPreflight.egressReview.decision !== "approved-minimized")).toBe(true);
+    expect(expired.every((review) => review.connectorTrust.invocationPreflight.auditEvidence.outcome !== "completed")).toBe(true);
+  });
+
+  it("keeps active grants inside their access windows with fresh consent evidence", () => {
+    const active = workspaceAccessReviews.filter((review) => accessWindowStatus(review) === "active");
+
+    expect(active.every((review) => accessWindowHoursRemaining(review) >= 0)).toBe(true);
+    expect(active.some((review) => review.connectorTrust.invocationPreflight.consentStatus === "confirmed")).toBe(true);
   });
 });
 
