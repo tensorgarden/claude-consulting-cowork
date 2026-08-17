@@ -280,6 +280,15 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
         }
       }
     },
+    credentialReview: {
+      issuedFor: "api.jobtread.com/shoreline-renovation",
+      presentedTo: "api.jobtread.com/shoreline-renovation",
+      audienceVerification: "verified",
+      passesThroughDownstreamCredentials: false,
+      reviewedBy: "Sofia Reyes",
+      reviewedHoursAgo: 3,
+      note: "JobTread issued a connector-scoped access token whose audience matches the presented resource; no downstream SaaS credentials are forwarded."
+    },
     allowedActions: ["Draft change-order margin memo", "Summarize source-cost deltas"],
     blockedActions: ["Publish JobTread change order", "Send client price update"],
     owner: "Marcus Lee",
@@ -331,6 +340,15 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
         }
       }
     },
+    credentialReview: {
+      issuedFor: "appcenter.intuit.com/user-session (pass-through)",
+      presentedTo: "sandbox-quickbooks.api.intuit.com/copper-canyon",
+      audienceVerification: "blocked",
+      passesThroughDownstreamCredentials: true,
+      reviewedBy: "Jordan Hale",
+      reviewedHoursAgo: 1,
+      note: "The connector forwarded the user's own Intuit session token downstream, so the server cannot tell a legitimately issued connector token from a pass-through credential."
+    },
     allowedActions: ["Classify bill anomalies", "Prepare reconciliation checklist"],
     blockedActions: ["Create QuickBooks bill", "Schedule vendor payment"],
     owner: "Ava Mitchell",
@@ -381,6 +399,15 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
           }
         }
       }
+    },
+    credentialReview: {
+      issuedFor: "api.airtable.com/northstar-dispatch",
+      presentedTo: "api.airtable.com/northstar-dispatch",
+      audienceVerification: "needs-review",
+      passesThroughDownstreamCredentials: false,
+      reviewedBy: "Sam Whitfield",
+      reviewedHoursAgo: 7,
+      note: "The aud claim has not been checked against Airtable's protected resource metadata yet, so audience-restricted reuse is not confirmed."
     },
     allowedActions: ["Draft dispatch summary", "Prepare supervisor review note"],
     blockedActions: ["Update technician schedule", "Send client ETA"],

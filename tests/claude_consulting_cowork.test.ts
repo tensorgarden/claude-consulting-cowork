@@ -376,6 +376,42 @@ describe("access grant expiry enforcement", () => {
   });
 });
 
+describe("connector credential boundaries", () => {
+  it("records a credential boundary review for every workspace connector", () => {
+    for (const review of workspaceAccessReviews) {
+      const credential = review.credentialReview;
+      expect(credential.issuedFor.length).toBeGreaterThan(6);
+      expect(credential.presentedTo.length).toBeGreaterThan(6);
+      expect(credential.reviewedBy.length).toBeGreaterThan(3);
+      expect(credential.note.length).toBeGreaterThan(20);
+    }
+  });
+
+  it("blocks connectors that pass through downstream SaaS credentials", () => {
+    const passThrough = workspaceAccessReviews.filter((review) => review.credentialReview.passesThroughDownstreamCredentials);
+
+    expect(passThrough.length).toBeGreaterThan(0);
+    expect(passThrough.every((review) => review.credentialReview.audienceVerification === "blocked")).toBe(true);
+    expect(passThrough.every((review) => review.connectorTrust.status !== "verified")).toBe(true);
+    expect(passThrough.every((review) => review.connectorTrust.invocationPreflight.egressReview.decision === "blocked")).toBe(true);
+  });
+
+  it("keeps audience-verified connectors on connector-scoped tokens only", () => {
+    const verified = workspaceAccessReviews.filter((review) => review.credentialReview.audienceVerification === "verified");
+
+    expect(verified.length).toBeGreaterThan(0);
+    expect(verified.every((review) => !review.credentialReview.passesThroughDownstreamCredentials)).toBe(true);
+    expect(verified.every((review) => review.credentialReview.issuedFor === review.credentialReview.presentedTo)).toBe(true);
+  });
+
+  it("keeps unresolved audience checks from being treated as verified", () => {
+    const unresolved = workspaceAccessReviews.filter((review) => review.credentialReview.audienceVerification === "needs-review");
+
+    expect(unresolved.length).toBeGreaterThan(0);
+    expect(unresolved.every((review) => review.connectorTrust.invocationPreflight.consentStatus !== "confirmed")).toBe(true);
+  });
+});
+
 describe("readiness gates", () => {
   it("assigns six readiness categories per client", () => {
     const clientIds = new Set(clients.map((c) => c.id));

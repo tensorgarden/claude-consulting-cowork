@@ -62,6 +62,17 @@ export type ToolInvocationConsent = "confirmed" | "required" | "blocked";
 export type ToolDataClassification = "operational" | "confidential" | "financial";
 export type ToolEgressDecision = "approved-minimized" | "review-required" | "blocked";
 export type DestinationVerification = "verified" | "needs-review" | "blocked";
+export type TokenAudienceVerification = "verified" | "needs-review" | "blocked";
+
+export interface ConnectorCredentialReview {
+  issuedFor: string;
+  presentedTo: string;
+  audienceVerification: TokenAudienceVerification;
+  passesThroughDownstreamCredentials: boolean;
+  reviewedBy: string;
+  reviewedHoursAgo: number;
+  note: string;
+}
 
 export interface ToolEgressReview {
   destination: string;
@@ -122,6 +133,7 @@ export interface WorkspaceAccessReview {
   clientId: string;
   dataScope: string[];
   connectorTrust: ConnectorTrustReview;
+  credentialReview: ConnectorCredentialReview;
   allowedActions: string[];
   blockedActions: string[];
   owner: string;
