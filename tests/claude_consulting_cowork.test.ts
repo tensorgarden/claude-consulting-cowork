@@ -134,6 +134,21 @@ describe("validation reviews", () => {
     expect(readyReviews.every((review) => review.claimChecks.every((check) => check.status === "verified"))).toBe(true);
     expect(incompleteReviews.every((review) => review.claimChecks.some((check) => check.status !== "verified"))).toBe(true);
   });
+
+  it("captures an explicit human decision rationale for every validation review", () => {
+    expect(validationReviews.every((review) => typeof review.reviewDecision === "string" && review.reviewDecision.length > 0)).toBe(true);
+    expect(validationReviews.every((review) => typeof review.decisionRationale === "string" && review.decisionRationale.length > 20)).toBe(true);
+  });
+
+  it("keeps incomplete evidence packets from being approved for the next step", () => {
+    const readyReviews = validationReviews.filter((review) => review.status === "ready");
+    const incompleteReviews = validationReviews.filter((review) => review.citationVerification !== "verified");
+
+    expect(readyReviews.length).toBeGreaterThan(0);
+    expect(incompleteReviews.length).toBeGreaterThan(0);
+    expect(readyReviews.every((review) => review.reviewDecision === "approved-for-next-step")).toBe(true);
+    expect(incompleteReviews.every((review) => review.reviewDecision !== "approved-for-next-step")).toBe(true);
+  });
 });
 
 describe("workspace access reviews", () => {

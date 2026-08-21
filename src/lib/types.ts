@@ -43,6 +43,7 @@ export interface AutomationPlaybook {
 }
 
 export type ValidationReviewStatus = "ready" | "needs-source" | "blocked";
+export type ValidationReviewDecision = "approved-for-next-step" | "held-for-source-refresh" | "blocked-pending-review";
 export type CitationVerification = "verified" | "needs-refresh" | "missing-source";
 export type ClaimCheckStatus = "verified" | "needs-refresh" | "missing-source";
 export type ApprovalTrailStatus = "captured" | "pending-review" | "escalated";
@@ -158,6 +159,8 @@ export interface ValidationReview {
   reviewer: string;
   evidenceAnchors: string[];
   status: ValidationReviewStatus;
+  reviewDecision: ValidationReviewDecision;
+  decisionRationale: string;
   dueInHours: number;
   decisionGuardrail: string;
   citationVerification: CitationVerification;
