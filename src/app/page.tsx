@@ -213,6 +213,9 @@ export default function Home() {
                 <p className="mt-3 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-xs leading-5 text-emerald-100">
                   <span className="font-semibold text-white">Human decision: {review.reviewDecision.replaceAll("-", " ")}:</span> {review.decisionRationale}
                 </p>
+                <p className="mt-3 rounded-xl border border-slate-400/20 bg-slate-400/10 p-3 text-xs leading-5 text-slate-200">
+                  <span className="font-semibold text-white">Output provenance:</span> {review.provenance.modelVersion} · Prompt {review.provenance.promptVersion} · Generated {review.provenance.generatedAt} · Log {review.provenance.outputLogRef}.
+                </p>
                 <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">
                   <span className="font-semibold text-white">Approval trail {review.approvalTrail.ticketId} · {review.approvalTrail.status.replace("-", " ")}:</span> {review.approvalTrail.blockedAction} blocked via {review.approvalTrail.system}.
                 </p>

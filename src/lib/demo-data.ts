@@ -136,6 +136,12 @@ export const validationReviews: ValidationReview[] = [
     id: "vr-001",
     clientId: "shoreline-renovation",
     artifact: "Change-order margin memo",
+    provenance: {
+      modelVersion: "claude-sonnet-4.1",
+      promptVersion: "change-order-review-v3",
+      generatedAt: "2026-07-30T12:10:00Z",
+      outputLogRef: "trace://shoreline/validation/vr-001"
+    },
     risk: "high",
     reviewer: "Marcus Lee",
     evidenceAnchors: ["JobTread scope change CO-214", "QuickBooks cost-code variance report", "PM site photo packet"],
@@ -172,6 +178,12 @@ export const validationReviews: ValidationReview[] = [
     id: "vr-002",
     clientId: "northstar-field",
     artifact: "Dispatch summary pilot packet",
+    provenance: {
+      modelVersion: "claude-sonnet-4.1",
+      promptVersion: "dispatch-summary-v2",
+      generatedAt: "2026-07-30T08:30:00Z",
+      outputLogRef: "trace://northstar/validation/vr-002"
+    },
     risk: "medium",
     reviewer: "Priya Rao",
     evidenceAnchors: ["Airtable work order record", "Supervisor spot-check notes"],
@@ -208,6 +220,12 @@ export const validationReviews: ValidationReview[] = [
     id: "vr-003",
     clientId: "summit-restoration",
     artifact: "Carrier supplement email draft",
+    provenance: {
+      modelVersion: "claude-sonnet-4.1",
+      promptVersion: "carrier-email-review-v4",
+      generatedAt: "2026-07-30T13:40:00Z",
+      outputLogRef: "trace://summit/validation/vr-003"
+    },
     risk: "high",
     reviewer: "Mina Alvarez",
     evidenceAnchors: ["Carrier update email", "HubSpot claim timeline", "Adjuster estimate summary"],

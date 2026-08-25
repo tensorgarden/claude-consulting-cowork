@@ -151,6 +151,13 @@ export interface ClaimCheck {
   owner: string;
 }
 
+export interface OutputProvenance {
+  modelVersion: string;
+  promptVersion: string;
+  generatedAt: string;
+  outputLogRef: string;
+}
+
 export interface ValidationReview {
   id: string;
   clientId: string;
@@ -168,6 +175,7 @@ export interface ValidationReview {
   sourceVerificationNote: string;
   claimChecks: ClaimCheck[];
   approvalTrail: ApprovalTrail;
+  provenance: OutputProvenance;
 }
 
 export interface ConsultingActivity {

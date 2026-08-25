@@ -140,6 +140,14 @@ describe("validation reviews", () => {
     expect(validationReviews.every((review) => typeof review.decisionRationale === "string" && review.decisionRationale.length > 20)).toBe(true);
   });
 
+  it("records model and output provenance for every validation review", () => {
+    expect(validationReviews.every((review) => review.provenance.modelVersion.length > 5)).toBe(true);
+    expect(validationReviews.every((review) => review.provenance.promptVersion.length > 5)).toBe(true);
+    expect(validationReviews.every((review) => !Number.isNaN(Date.parse(review.provenance.generatedAt)))).toBe(true);
+    expect(validationReviews.every((review) => review.provenance.outputLogRef.startsWith("trace://"))).toBe(true);
+    expect(new Set(validationReviews.map((review) => review.provenance.outputLogRef)).size).toBe(validationReviews.length);
+  });
+
   it("keeps incomplete evidence packets from being approved for the next step", () => {
     const readyReviews = validationReviews.filter((review) => review.status === "ready");
     const incompleteReviews = validationReviews.filter((review) => review.citationVerification !== "verified");
