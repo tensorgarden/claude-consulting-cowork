@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "../src/lib/demo-data";
+import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, inferenceHookAllowsModelAccess, inferenceHookReviews, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "../src/lib/demo-data";
 
 describe("claude consulting cowork demo data", () => {
   it("contains eight fictional consulting clients", () => {
@@ -529,5 +529,43 @@ describe("audit evidence and governance readiness", () => {
       expect(event.outcome).not.toBe("completed");
       expect(event.auditReview.followUp).not.toBe("none-required");
     });
+  });
+});
+
+describe("pre-model policy checks", () => {
+  it("ties every inference inspection to a known client and policy record", () => {
+    const clientIds = new Set(clients.map((client) => client.id));
+
+    expect(inferenceHookReviews).toHaveLength(3);
+    expect(inferenceHookReviews.every((review) => clientIds.has(review.clientId))).toBe(true);
+    expect(inferenceHookReviews.every((review) => review.policyVersion.length > 8)).toBe(true);
+    expect(inferenceHookReviews.every((review) => review.reviewedBy.length > 3)).toBe(true);
+    expect(inferenceHookReviews.every((review) => !Number.isNaN(Date.parse(review.loggedAt)))).toBe(true);
+    expect(inferenceHookReviews.every((review) => review.note.length > 30)).toBe(true);
+  });
+
+  it("keeps allowed, review-required, and blocked model-boundary outcomes visible", () => {
+    expect(inferenceHookReviews.some((review) => review.decision === "allowed")).toBe(true);
+    expect(inferenceHookReviews.some((review) => review.decision === "review-required")).toBe(true);
+    expect(inferenceHookReviews.some((review) => review.decision === "blocked")).toBe(true);
+    expect(inferenceHookReviews.filter((review) => review.decision !== "allowed").every((review) => review.matchedSignals.length > 0)).toBe(true);
+    expect(inferenceHookReviews.find((review) => review.decision === "allowed")?.matchedSignals).toHaveLength(0);
+  });
+
+  it("uses the inspection decision as a functional model-access gate", () => {
+    expect(inferenceHookAllowsModelAccess({ decision: "allowed" })).toBe(true);
+    expect(inferenceHookAllowsModelAccess({ decision: "review-required" })).toBe(false);
+    expect(inferenceHookAllowsModelAccess({ decision: "blocked" })).toBe(false);
+
+    const heldReviews = inferenceHookReviews.filter((review) => review.decision !== "allowed");
+    expect(heldReviews.every((review) => !inferenceHookAllowsModelAccess(review))).toBe(true);
+  });
+
+  it("keeps sensitive payloads out of model context until findings are resolved", () => {
+    const sensitiveReviews = inferenceHookReviews.filter((review) => review.dataClassification !== "operational");
+
+    expect(sensitiveReviews.length).toBeGreaterThan(0);
+    expect(sensitiveReviews.every((review) => review.decision !== "allowed")).toBe(true);
+    expect(sensitiveReviews.every((review) => review.note.toLowerCase().includes("before") || review.note.toLowerCase().includes("denied"))).toBe(true);
   });
 });

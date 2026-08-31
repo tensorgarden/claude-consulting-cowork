@@ -144,6 +144,24 @@ export interface WorkspaceAccessReview {
   risk: AutomationRisk;
 }
 
+export type InferenceHookSurface = "Claude Cowork" | "Claude Code" | "Claude Chat";
+export type InferenceHookPayload = "prompt" | "tool-response";
+export type InferenceHookDecision = "allowed" | "review-required" | "blocked";
+
+export interface InferenceHookReview {
+  id: string;
+  clientId: string;
+  surface: InferenceHookSurface;
+  payload: InferenceHookPayload;
+  policyVersion: string;
+  decision: InferenceHookDecision;
+  dataClassification: ToolDataClassification;
+  matchedSignals: string[];
+  reviewedBy: string;
+  loggedAt: string;
+  note: string;
+}
+
 export interface ClaimCheck {
   claim: string;
   sourceAnchor: string;

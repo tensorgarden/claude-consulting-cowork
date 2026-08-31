@@ -1,4 +1,4 @@
-import type { AccessWindowStatus, AutomationPlaybook, ClaudeCoworkClient, ConsultingActivity, HeroMetric, IntegrationHealth, ReadinessGate, ValidationReview, WorkspaceAccessReview } from "./types";
+import type { AccessWindowStatus, AutomationPlaybook, ClaudeCoworkClient, ConsultingActivity, HeroMetric, InferenceHookReview, IntegrationHealth, ReadinessGate, ValidationReview, WorkspaceAccessReview } from "./types";
 
 export const clients: ClaudeCoworkClient[] = [
   {
@@ -259,6 +259,52 @@ export const validationReviews: ValidationReview[] = [
     }
   }
 ];
+
+export const inferenceHookReviews: InferenceHookReview[] = [
+  {
+    id: "ihr-001",
+    clientId: "meridian-builders",
+    surface: "Claude Cowork",
+    payload: "prompt",
+    policyVersion: "dlp-cowork-2026-08",
+    decision: "allowed",
+    dataClassification: "operational",
+    matchedSignals: [],
+    reviewedBy: "Dana Kim",
+    loggedAt: "2026-08-01T09:12:00Z",
+    note: "Operational JobTread scope identifiers passed the allowlist with no sensitive signals, so the request can continue to Claude."
+  },
+  {
+    id: "ihr-002",
+    clientId: "northstar-field",
+    surface: "Claude Cowork",
+    payload: "tool-response",
+    policyVersion: "dlp-cowork-2026-08",
+    decision: "review-required",
+    dataClassification: "confidential",
+    matchedSignals: ["customer gate code", "stale technician note"],
+    reviewedBy: "Priya Rao",
+    loggedAt: "2026-08-01T10:05:00Z",
+    note: "The tool response is held before model context until a supervisor sanitizes the gate code and confirms the technician note."
+  },
+  {
+    id: "ihr-003",
+    clientId: "copper-canyon",
+    surface: "Claude Cowork",
+    payload: "prompt",
+    policyVersion: "dlp-cowork-2026-08",
+    decision: "blocked",
+    dataClassification: "financial",
+    matchedSignals: ["vendor bank account", "payment instruction"],
+    reviewedBy: "Ava Mitchell",
+    loggedAt: "2026-08-01T10:44:00Z",
+    note: "The financial payload is denied before it reaches model context; accounting must remove payment data before retrying."
+  }
+];
+
+export function inferenceHookAllowsModelAccess(review: Pick<InferenceHookReview, "decision">): boolean {
+  return review.decision === "allowed";
+}
 
 export const workspaceAccessReviews: WorkspaceAccessReview[] = [
   {

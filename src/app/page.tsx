@@ -1,4 +1,4 @@
-import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "@/lib/demo-data";
+import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, inferenceHookAllowsModelAccess, inferenceHookReviews, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "@/lib/demo-data";
 import type { AutomationRisk, IntegrationStatus, WorkspaceStatus } from "@/lib/types";
 
 function Badge({ children, tone = "slate" }: { children: React.ReactNode; tone?: "emerald" | "amber" | "rose" | "sky" | "violet" | "slate" }) {
@@ -240,6 +240,46 @@ export default function Home() {
                 </div>
               </div>
             ))}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-rose-300">Pre-model policy checkpoint</p>
+              <h2 className="mt-2 text-2xl font-bold text-white">Sensitive data is inspected before Claude sees it</h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+                Inline policy checks make the model boundary visible: allowed requests continue, while sensitive prompts and tool responses stay held until a human or policy owner resolves the finding.
+              </p>
+            </div>
+            <Badge tone="rose">{inferenceHookReviews.filter((review) => review.decision !== "allowed").length} held before model</Badge>
+          </div>
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            {inferenceHookReviews.map((review) => {
+              const client = clients.find((item) => item.id === review.clientId);
+              const decisionTone: "emerald" | "amber" | "rose" = review.decision === "blocked" ? "rose" : review.decision === "review-required" ? "amber" : "emerald";
+              const modelAccess = inferenceHookAllowsModelAccess(review) ? "allowed" : "held before model";
+
+              return (
+                <div key={review.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold text-white">{client?.company ?? review.clientId}</h3>
+                      <p className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-500">{review.surface} · {review.payload.replace("-", " ")} · {review.policyVersion}</p>
+                    </div>
+                    <Badge tone={decisionTone}>{review.decision.replaceAll("-", " ")}</Badge>
+                  </div>
+                  <p className="mt-4 rounded-xl border border-slate-400/20 bg-slate-400/10 p-3 text-xs leading-5 text-slate-200">
+                    <span className="font-semibold text-white">Model access:</span> {modelAccess} · {review.dataClassification} data
+                  </p>
+                  <p className="mt-3 text-sm leading-6 text-slate-300">{review.note}</p>
+                  <p className="mt-3 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-xs leading-5 text-rose-100">
+                    <span className="font-semibold text-white">Matched signals:</span> {review.matchedSignals.length > 0 ? review.matchedSignals.join(", ") : "None"}
+                  </p>
+                  <p className="mt-4 text-xs leading-5 text-slate-400">Policy owner: {review.reviewedBy} · Logged {review.loggedAt}</p>
+                </div>
+              );
+            })}
           </div>
         </Card>
 
