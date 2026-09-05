@@ -236,7 +236,7 @@ export default function Home() {
                 </ul>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Badge tone={review.risk === "high" ? "rose" : "amber"}>{review.risk} risk</Badge>
-                  <Badge tone="sky">Reviewer: {review.reviewer}</Badge>
+                  <Badge tone="sky">Reviewer: {review.reviewer} · {review.reviewerRole.replaceAll("-", " ")}</Badge>
                 </div>
               </div>
             ))}

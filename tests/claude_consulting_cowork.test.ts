@@ -140,6 +140,15 @@ describe("validation reviews", () => {
     expect(validationReviews.every((review) => typeof review.decisionRationale === "string" && review.decisionRationale.length > 20)).toBe(true);
   });
 
+  it("makes accountable human reviewer roles explicit", () => {
+    const validRoles = ["project-manager", "operations-supervisor", "claims-adjuster"];
+
+    expect(validationReviews.every((review) => validRoles.includes(review.reviewerRole))).toBe(true);
+    expect(validationReviews.every((review) => review.reviewerRole.length > 0)).toBe(true);
+    expect(new Set(validationReviews.map((review) => review.reviewerRole)).size).toBe(3);
+    expect(validationReviews.filter((review) => review.risk === "high").every((review) => review.reviewerRole.length > 0)).toBe(true);
+  });
+
   it("records model and output provenance for every validation review", () => {
     expect(validationReviews.every((review) => review.provenance.modelVersion.length > 5)).toBe(true);
     expect(validationReviews.every((review) => review.provenance.promptVersion.length > 5)).toBe(true);
