@@ -1,4 +1,4 @@
-import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, inferenceHookAllowsModelAccess, inferenceHookReviews, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "@/lib/demo-data";
+import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, canReleaseExternally, clients, failingIntegrationCount, healthyClientCount, heroMetrics, inferenceHookAllowsModelAccess, inferenceHookReviews, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "@/lib/demo-data";
 import type { AutomationRisk, IntegrationStatus, WorkspaceStatus } from "@/lib/types";
 
 function Badge({ children, tone = "slate" }: { children: React.ReactNode; tone?: "emerald" | "amber" | "rose" | "sky" | "violet" | "slate" }) {
@@ -197,8 +197,11 @@ export default function Home() {
             <Badge tone="amber">{validationReviews.filter((review) => review.risk === "high").length} high-risk reviews</Badge>
           </div>
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
-            {validationReviews.map((review) => (
-              <div key={review.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
+            {validationReviews.map((review) => {
+              const releaseAuthorized = canReleaseExternally(review);
+
+              return (
+                <div key={review.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-white">{review.artifact}</h3>
@@ -218,6 +221,9 @@ export default function Home() {
                 </p>
                 <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">
                   <span className="font-semibold text-white">Approval trail {review.approvalTrail.ticketId} · {review.approvalTrail.status.replace("-", " ")}:</span> {review.approvalTrail.blockedAction} blocked via {review.approvalTrail.system}.
+                </p>
+                <p className={releaseAuthorized ? "mt-3 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-xs leading-5 text-emerald-100" : "mt-3 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-xs leading-5 text-rose-100"}>
+                  <span className="font-semibold text-white">External release gate: {review.externalReleaseGate.status.replaceAll("-", " ")}.</span> Owner: {review.externalReleaseGate.owner}. {review.externalReleaseGate.action}
                 </p>
                 <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Claim checks</p>
                 <ul className="mt-3 space-y-2 text-sm text-slate-300">
@@ -239,7 +245,8 @@ export default function Home() {
                   <Badge tone="sky">Reviewer: {review.reviewer} · {review.reviewerRole.replaceAll("-", " ")}</Badge>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </Card>
 

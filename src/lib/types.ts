@@ -57,6 +57,14 @@ export interface ApprovalTrail {
   blockedAction: string;
 }
 
+export type ExternalReleaseStatus = "blocked-pending-release-approval" | "blocked-pending-source-refresh" | "ready-for-external-action";
+
+export interface ExternalReleaseGate {
+  owner: string;
+  status: ExternalReleaseStatus;
+  action: string;
+}
+
 export type ConnectorTrustStatus = "verified" | "needs-review" | "blocked";
 export type UntrustedContentAction = "quarantine-and-review" | "block-connector";
 export type MetadataChangeResponse = "continue-monitoring" | "block-until-reapproved";
@@ -195,6 +203,7 @@ export interface ValidationReview {
   sourceVerificationNote: string;
   claimChecks: ClaimCheck[];
   approvalTrail: ApprovalTrail;
+  externalReleaseGate: ExternalReleaseGate;
   provenance: OutputProvenance;
 }
 

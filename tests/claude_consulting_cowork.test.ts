@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, clients, failingIntegrationCount, healthyClientCount, heroMetrics, inferenceHookAllowsModelAccess, inferenceHookReviews, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "../src/lib/demo-data";
+import { accessWindowHoursRemaining, accessWindowStatus, activities, averageConfidence, canReleaseExternally, clients, failingIntegrationCount, healthyClientCount, heroMetrics, inferenceHookAllowsModelAccess, inferenceHookReviews, integrations, playbooks, readinessGates, validationReviews, workspaceAccessReviews } from "../src/lib/demo-data";
 
 describe("claude consulting cowork demo data", () => {
   it("contains eight fictional consulting clients", () => {
@@ -576,5 +576,39 @@ describe("pre-model policy checks", () => {
     expect(sensitiveReviews.length).toBeGreaterThan(0);
     expect(sensitiveReviews.every((review) => review.decision !== "allowed")).toBe(true);
     expect(sensitiveReviews.every((review) => review.note.toLowerCase().includes("before") || review.note.toLowerCase().includes("denied"))).toBe(true);
+  });
+});
+
+describe("external release gates", () => {
+  it("keeps validation completion separate from external release authorization", () => {
+    const highRiskReviews = validationReviews.filter((review) => review.risk === "high");
+
+    expect(highRiskReviews.length).toBeGreaterThan(0);
+    expect(highRiskReviews.every((review) => review.externalReleaseGate.owner === review.reviewer)).toBe(true);
+    expect(highRiskReviews.every((review) => review.externalReleaseGate.status === "blocked-pending-release-approval")).toBe(true);
+    expect(highRiskReviews.every((review) => !canReleaseExternally(review))).toBe(true);
+  });
+
+  it("requires explicit release readiness in addition to a captured approval trail", () => {
+    const releaseGate = {
+      owner: "Jordan Hale",
+      status: "ready-for-external-action" as const,
+      action: "Release owner approved the final client-facing send."
+    };
+
+    expect(
+      canReleaseExternally({
+        status: "ready",
+        externalReleaseGate: releaseGate,
+        approvalTrail: { status: "captured" }
+      })
+    ).toBe(true);
+    expect(
+      canReleaseExternally({
+        status: "ready",
+        externalReleaseGate: releaseGate,
+        approvalTrail: { status: "pending-review" }
+      })
+    ).toBe(false);
   });
 });

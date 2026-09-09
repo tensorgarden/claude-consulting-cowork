@@ -1,4 +1,4 @@
-import type { AccessWindowStatus, AutomationPlaybook, ClaudeCoworkClient, ConsultingActivity, HeroMetric, InferenceHookReview, IntegrationHealth, ReadinessGate, ValidationReview, WorkspaceAccessReview } from "./types";
+import type { AccessWindowStatus, ApprovalTrail, AutomationPlaybook, ClaudeCoworkClient, ConsultingActivity, HeroMetric, InferenceHookReview, IntegrationHealth, ReadinessGate, ValidationReview, WorkspaceAccessReview } from "./types";
 
 export const clients: ClaudeCoworkClient[] = [
   {
@@ -173,6 +173,11 @@ export const validationReviews: ValidationReview[] = [
       ticketId: "JT-CO-214-APPROVAL",
       status: "captured",
       blockedAction: "Change order publish"
+    },
+    externalReleaseGate: {
+      owner: "Marcus Lee",
+      status: "blocked-pending-release-approval",
+      action: "PM must separately approve the external change-order communication after validation."
     }
   },
   {
@@ -216,6 +221,11 @@ export const validationReviews: ValidationReview[] = [
       ticketId: "SLACK-DISPATCH-PILOT-17",
       status: "pending-review",
       blockedAction: "Unsupervised dispatch promotion"
+    },
+    externalReleaseGate: {
+      owner: "Priya Rao",
+      status: "blocked-pending-source-refresh",
+      action: "Refresh technician-note evidence before any dispatch summary can leave the pilot."
     }
   },
   {
@@ -259,9 +269,20 @@ export const validationReviews: ValidationReview[] = [
       ticketId: "HS-CLAIM-778-APPROVAL",
       status: "captured",
       blockedAction: "External carrier email send"
+    },
+    externalReleaseGate: {
+      owner: "Mina Alvarez",
+      status: "blocked-pending-release-approval",
+      action: "Adjuster must separately approve coverage language and dollar terms before the carrier email send."
     }
   }
 ];
+
+export function canReleaseExternally(
+  review: Pick<ValidationReview, "status" | "externalReleaseGate"> & { approvalTrail: Pick<ApprovalTrail, "status"> }
+): boolean {
+  return review.status === "ready" && review.externalReleaseGate.status === "ready-for-external-action" && review.approvalTrail.status === "captured";
+}
 
 export const inferenceHookReviews: InferenceHookReview[] = [
   {
