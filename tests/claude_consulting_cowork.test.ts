@@ -125,6 +125,8 @@ describe("validation reviews", () => {
       validationReviews.every((review) => review.claimChecks.every((check) => review.evidenceAnchors.includes(check.sourceAnchor)))
     ).toBe(true);
     expect(validationReviews.every((review) => review.claimChecks.every((check) => check.owner === review.reviewer))).toBe(true);
+    expect(validationReviews.every((review) => review.claimChecks.every((check) => check.sourceLocator.length > 12))).toBe(true);
+    expect(validationReviews.every((review) => review.claimChecks.every((check) => /(?:line|lines|rows|items|paragraph|field)/i.test(check.sourceLocator)))).toBe(true);
   });
 
   it("blocks ready status when claim checks still need refresh", () => {

@@ -174,6 +174,7 @@ export interface InferenceHookReview {
 export interface ClaimCheck {
   claim: string;
   sourceAnchor: string;
+  sourceLocator: string;
   status: ClaimCheckStatus;
   owner: string;
 }

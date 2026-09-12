@@ -230,7 +230,7 @@ export default function Home() {
                   {review.claimChecks.map((check) => (
                     <li key={`${review.id}-${check.claim}`} className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2">
                       <span className={check.status === "verified" ? "text-emerald-300" : "text-amber-300"}>{check.status.replace("-", " ")}</span> · {check.claim}
-                      <span className="mt-1 block text-xs text-slate-500">Source: {check.sourceAnchor} · Owner: {check.owner}</span>
+                      <span className="mt-1 block text-xs text-slate-500">Source: {check.sourceAnchor} · Locator: {check.sourceLocator} · Owner: {check.owner}</span>
                     </li>
                   ))}
                 </ul>

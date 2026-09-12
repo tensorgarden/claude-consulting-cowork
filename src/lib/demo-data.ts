@@ -158,12 +158,14 @@ export const validationReviews: ValidationReview[] = [
       {
         claim: "Margin memo uses the current cost-code variance before JobTread publishing.",
         sourceAnchor: "QuickBooks cost-code variance report",
+        sourceLocator: "QuickBooks variance report · cost code 4100 · rows 18-22",
         status: "verified",
         owner: "Marcus Lee"
       },
       {
         claim: "Scope change is supported by CO-214 and the PM site photo packet.",
         sourceAnchor: "JobTread scope change CO-214",
+        sourceLocator: "JobTread CO-214 · scope-change summary · lines 1-4",
         status: "verified",
         owner: "Marcus Lee"
       }
@@ -206,12 +208,14 @@ export const validationReviews: ValidationReview[] = [
       {
         claim: "Supervisor spot checks confirm the dispatch packet is safe for pilot review.",
         sourceAnchor: "Supervisor spot-check notes",
+        sourceLocator: "Supervisor spot-check notes · dispatch batch 2026-07-30 · items 4-6",
         status: "verified",
         owner: "Priya Rao"
       },
       {
         claim: "Technician notes are current enough for unsupervised dispatch promotion.",
         sourceAnchor: "Airtable work order record",
+        sourceLocator: "Airtable work order record · WO-8821 · technician-notes field",
         status: "needs-refresh",
         owner: "Priya Rao"
       }
@@ -254,12 +258,14 @@ export const validationReviews: ValidationReview[] = [
       {
         claim: "Carrier coverage language matches the latest update email before external send.",
         sourceAnchor: "Carrier update email",
+        sourceLocator: "Carrier update email · 2026-07-30 13:12 UTC · paragraph 2",
         status: "verified",
         owner: "Mina Alvarez"
       },
       {
         claim: "Dollar terms match the adjuster estimate summary and HubSpot claim timeline.",
         sourceAnchor: "Adjuster estimate summary",
+        sourceLocator: "Adjuster estimate summary · supplement 778 · line items 14-19",
         status: "verified",
         owner: "Mina Alvarez"
       }
