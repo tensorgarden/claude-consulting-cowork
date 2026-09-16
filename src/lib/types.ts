@@ -73,6 +73,7 @@ export type ToolDataClassification = "operational" | "confidential" | "financial
 export type ToolEgressDecision = "approved-minimized" | "review-required" | "blocked";
 export type DestinationVerification = "verified" | "needs-review" | "blocked";
 export type TokenAudienceVerification = "verified" | "needs-review" | "blocked";
+export type AuditCoverageStatus = "complete" | "partial" | "unavailable";
 
 export interface ConnectorCredentialReview {
   issuedFor: string;
@@ -144,6 +145,8 @@ export interface WorkspaceAccessReview {
   dataScope: string[];
   connectorTrust: ConnectorTrustReview;
   credentialReview: ConnectorCredentialReview;
+  auditCoverage: AuditCoverageStatus;
+  auditCoverageNote: string;
   allowedActions: string[];
   blockedActions: string[];
   owner: string;

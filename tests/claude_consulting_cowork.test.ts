@@ -374,6 +374,16 @@ describe("workspace access reviews", () => {
     expect(completed.every((event) => event.auditReview.followUp === "none-required")).toBe(true);
     expect(auditEvents.every((event) => event.auditReview.note.length > 20)).toBe(true);
   });
+
+  it("makes Cowork telemetry gaps visible instead of implying complete central audit coverage", () => {
+    const incompleteCoverage = workspaceAccessReviews.filter((review) => review.auditCoverage !== "complete");
+
+    expect(workspaceAccessReviews.some((review) => review.auditCoverage === "complete")).toBe(true);
+    expect(incompleteCoverage.some((review) => review.auditCoverage === "partial")).toBe(true);
+    expect(incompleteCoverage.some((review) => review.auditCoverage === "unavailable")).toBe(true);
+    expect(incompleteCoverage.every((review) => /telemetry|compliance|coverage/i.test(review.auditCoverageNote))).toBe(true);
+    expect(incompleteCoverage.every((review) => review.connectorTrust.invocationPreflight.auditEvidence.outcome !== "completed")).toBe(true);
+  });
 });
 
 describe("access grant expiry enforcement", () => {

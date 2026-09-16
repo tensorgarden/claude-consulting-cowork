@@ -309,6 +309,7 @@ export default function Home() {
               const grantWindow = accessWindowStatus(scope);
               const grantHoursRemaining = accessWindowHoursRemaining(scope);
               const grantHoursSinceExpiry = -grantHoursRemaining;
+              const auditCoverageTone = scope.auditCoverage === "complete" ? "emerald" : scope.auditCoverage === "partial" ? "amber" : "rose";
 
               return (
                 <div key={scope.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
@@ -332,6 +333,13 @@ export default function Home() {
                     ))}
                   </ul>
                   <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">{scope.leastPrivilegeRationale}</p>
+                  <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/60 p-3 text-xs leading-5 text-slate-200">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-white">Cowork telemetry coverage</span>
+                      <Badge tone={auditCoverageTone}>{scope.auditCoverage}</Badge>
+                    </div>
+                    <p className="mt-2">{scope.auditCoverageNote}</p>
+                  </div>
                   {grantWindow === "expired" && (
                     <p className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-xs leading-5 text-rose-100">
                       Access grant expired {grantHoursSinceExpiry}h ago. Connector trust, consent, and egress decisions cannot be reused until {scope.owner} re-approves the workspace grant.

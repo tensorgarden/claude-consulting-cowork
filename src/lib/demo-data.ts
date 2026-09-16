@@ -389,6 +389,8 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
       reviewedHoursAgo: 3,
       note: "JobTread issued a connector-scoped access token whose audience matches the presented resource; no downstream SaaS credentials are forwarded."
     },
+    auditCoverage: "complete",
+    auditCoverageNote: "Local endpoint, MCP, and proxy traces are reconciled for this invocation.",
     allowedActions: ["Draft change-order margin memo", "Summarize source-cost deltas"],
     blockedActions: ["Publish JobTread change order", "Send client price update"],
     owner: "Marcus Lee",
@@ -449,6 +451,8 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
       reviewedHoursAgo: 1,
       note: "The connector forwarded the user's own Intuit session token downstream, so the server cannot tell a legitimately issued connector token from a pass-through credential."
     },
+    auditCoverage: "unavailable",
+    auditCoverageNote: "Native Cowork compliance exports do not cover this workspace; the denied invocation retains only local incident evidence until endpoint telemetry is connected.",
     allowedActions: ["Classify bill anomalies", "Prepare reconciliation checklist"],
     blockedActions: ["Create QuickBooks bill", "Schedule vendor payment"],
     owner: "Ava Mitchell",
@@ -509,6 +513,8 @@ export const workspaceAccessReviews: WorkspaceAccessReview[] = [
       reviewedHoursAgo: 7,
       note: "The aud claim has not been checked against Airtable's protected resource metadata yet, so audience-restricted reuse is not confirmed."
     },
+    auditCoverage: "partial",
+    auditCoverageNote: "OpenTelemetry metadata is available, but full prompt and tool payload coverage is not yet enabled; held invocations remain review-only.",
     allowedActions: ["Draft dispatch summary", "Prepare supervisor review note"],
     blockedActions: ["Update technician schedule", "Send client ETA"],
     owner: "Priya Rao",
